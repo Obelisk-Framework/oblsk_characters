@@ -3,6 +3,9 @@
     "2026_08_10_095223_create_characters_table",
     "2026_08_10_095224_create_character_appearances_table",
     "2026_08_10_220102_add_vitals_to_characters_table",
-    "2026_08_10_220535_add_max_characters_to_accounts_table"
+    "2026_08_10_220535_add_max_characters_to_accounts_table",
+    "2026_08_17_010000_create_player_injuries_table",
+    "2026_08_17_010001_create_player_illnesses_table",
+    "2026_08_17_010002_create_player_states_table"
   ]
 }
