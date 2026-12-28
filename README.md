@@ -16,3 +16,9 @@ installed (characters.account_id is a foreign key to accounts.id).
 `CharacterService.list(accountId)`, `CharacterService.create(accountId, attributes)`,
 `CharacterService.delete(characterId)`, `CharacterService.setActiveCharacterId(source, characterId)`,
 `CharacterService.getActiveCharacterId(source)`.
+
+## License
+
+The original code in this repository is licensed under the [Mozilla Public License 2.0](LICENSE).
+
+Obelisk Framework is a product by [LYROS LLC](https://lyros.ch).
