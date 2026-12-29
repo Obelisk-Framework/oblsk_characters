@@ -32,7 +32,15 @@ dofile(scriptDir .. '../server/models/CharacterAppearance.lua')
 _G.Obelisk = _G.Obelisk or {}
 _G.Obelisk.emit = _G.Obelisk.emit or function(_eventName, _payload) end
 
+local registeredAccessContextResolver
+local originalInteractionService = _G.InteractionService
+_G.InteractionService = {
+    setAccessContextResolver = function(resolver)
+        registeredAccessContextResolver = resolver
+    end,
+}
 dofile(scriptDir .. '../server/services/CharacterService.lua')
+_G.InteractionService = originalInteractionService
 
 local makeFakeQueryBuilderModule = dofile(scriptDir .. 'support/fake_query_builder.lua')
 
@@ -49,6 +57,13 @@ end
 local function truthy(v, msg)
     if not v then error(msg or 'expected a truthy value', 2) end
 end
+
+test('registers the active character access context when core supports it', function()
+    truthy(type(registeredAccessContextResolver) == 'function')
+    CharacterService.setActiveCharacterId(42, 7)
+    eq(registeredAccessContextResolver({ getSource = function() return 42 end }), 7)
+    CharacterService.sessionCharacters[42] = nil
+end)
 
 --- Swaps the real global QueryBuilder for the fake for the duration of fn,
 --- so CharacterService (and the Character/CharacterAppearance models it
@@ -248,6 +263,16 @@ test('saveVitals: a partial update only touches the given keys', function()
         eq(vitals.health, 150)
         eq(vitals.armor, 0)
     end)
+end)
+
+test('loads when core has no access-context resolver API', function()
+    local previousCharacterService = CharacterService
+    local previousInteractionService = _G.InteractionService
+    _G.InteractionService = {}
+    local loaded = dofile(scriptDir .. '../server/services/CharacterService.lua')
+    truthy(type(loaded.getActiveCharacterId) == 'function')
+    CharacterService = previousCharacterService
+    _G.InteractionService = previousInteractionService
 end)
 
 --------------------------------------------------------------------------------

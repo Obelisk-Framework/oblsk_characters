@@ -142,4 +142,10 @@ function CharacterService.saveVitals(characterId, vitals)
     QueryBuilder.new('characters'):where('id', characterId):update(vitals)
 end
 
+if InteractionService and type(InteractionService.setAccessContextResolver) == 'function' then
+    InteractionService.setAccessContextResolver(function(player)
+        return CharacterService.getActiveCharacterId(player)
+    end)
+end
+
 return CharacterService
