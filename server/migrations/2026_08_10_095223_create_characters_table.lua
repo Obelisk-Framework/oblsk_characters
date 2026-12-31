@@ -3,7 +3,7 @@ return {
     up = function()
         Schema.create('characters', function(table)
             table:id()
-            table:integer('account_id')
+            table:uuid('account_id')
             table:integer('slot')
             table:string('first_name', 100)
             table:string('last_name', 100)

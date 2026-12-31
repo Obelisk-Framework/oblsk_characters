@@ -3,7 +3,7 @@ return {
     up = function()
         Schema.create('character_appearances', function(table)
             table:id()
-            table:integer('character_id'):unique()
+            table:uuid('character_id'):unique()
             table:string('ped_model', 100):nullable()
             table:json('data'):nullable()
             table:timestamps()

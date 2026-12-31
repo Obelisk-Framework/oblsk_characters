@@ -7,7 +7,7 @@
 CharacterService = {}
 CharacterService.sessionCharacters = {} -- source -> character_id, runtime only, set by a future UI-wiring pass
 
---- @param accountId number
+--- @param accountId string
 --- @return table[] non-deleted characters, ordered by slot
 function CharacterService.list(accountId)
     return QueryBuilder.new('characters')
@@ -21,7 +21,7 @@ end
 --- own migration, since the limit is a characters-module concept, not an
 --- oblsk_accounts one), not a constant here, so an admin can raise or lower
 --- one specific account's limit without a code change.
---- @param accountId number
+--- @param accountId string
 --- @return number|nil nil if the account doesn't exist
 local function getMaxCharacters(accountId)
     local account = QueryBuilder.new('accounts'):where('id', accountId):first()
@@ -48,7 +48,7 @@ end
 --- blank CharacterAppearance linked to it. Returns an error instead of
 --- creating anything once accounts.max_characters non-deleted characters
 --- already exist for this account, or if the account doesn't exist.
---- @param accountId number
+--- @param accountId string
 --- @param attributes table { first_name, last_name, gender, dob, bio }
 --- @return Character|nil
 --- @return string|nil err set only when the return is nil
@@ -84,19 +84,19 @@ function CharacterService.create(accountId, attributes)
     return character
 end
 
---- @param characterId number
+--- @param characterId string
 function CharacterService.delete(characterId)
     return QueryBuilder.new('characters'):where('id', characterId):update({ deleted_at = Database.now() })
 end
 
 --- @param source number
---- @param characterId number
+--- @param characterId string
 function CharacterService.setActiveCharacterId(source, characterId)
     CharacterService.sessionCharacters[source] = characterId
 end
 
 --- @param player Player|number
---- @return number|nil
+--- @return string|nil character UUID
 function CharacterService.getActiveCharacterId(player)
     local source = type(player) == 'number' and player or player:getSource()
     return CharacterService.sessionCharacters[source]
@@ -105,7 +105,7 @@ end
 --- Reverse lookup: is this character currently online, and if so under which
 --- source. Generically useful for any module that needs to reach a specific
 --- character's live session (e.g. routing a phone call), not phone-specific.
---- @param characterId number
+--- @param characterId string
 --- @return number|nil source, nil if that character isn't an active session
 function CharacterService.findSourceByCharacterId(characterId)
     for source, activeId in pairs(CharacterService.sessionCharacters) do
@@ -120,7 +120,7 @@ local VITAL_FIELDS = {
     'health', 'armor', 'air', 'x', 'y', 'z', 'dimension', 'food', 'drink', 'stamina',
 }
 
---- @param characterId number
+--- @param characterId string
 --- @return table|nil { health, armor, air, x, y, z, dimension, food, drink, stamina }, nil if the character doesn't exist
 function CharacterService.getVitals(characterId)
     local character = QueryBuilder.new('characters'):where('id', characterId):first()
@@ -136,7 +136,7 @@ function CharacterService.getVitals(characterId)
 end
 
 --- Partial update: only the keys present in `vitals` are written.
---- @param characterId number
+--- @param characterId string
 --- @param vitals table any subset of { health, armor, air, x, y, z, dimension, food, drink, stamina }
 function CharacterService.saveVitals(characterId, vitals)
     QueryBuilder.new('characters'):where('id', characterId):update(vitals)
